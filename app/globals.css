@@ -114,7 +114,6 @@ svg { flex: none; }
 .photo-caption { position: absolute; z-index: 1; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: .45rem; background: #fff9ec; border-radius: 9px; padding: .52rem .68rem; color: #2b1f1a; font-size: .8rem; font-weight: 830; line-height: 1.1; white-space: nowrap; }
 .photo-caption span { width: 7px; height: 7px; border-radius: 50%; background: #ce6440; }
 .photo-caption small { color: #61534d; border-left: 1px solid #d0c4b8; padding-left: .46rem; font-weight: 550; }
-.hero-spark { position: absolute; z-index: 3; right: 5.7%; top: 51%; transform: rotate(-11deg); color: #f7cf72; font-size: clamp(2.25rem, 5.7vw, 6.2rem); font-family: var(--serif); line-height: 1; pointer-events: none; }
 .audiences { padding: 1.25rem 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.15rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .audiences p { text-transform: uppercase; letter-spacing: .09em; color: #766761; font-size: .75rem; font-weight: 780; }
 .audiences a { color: #564943; font-weight: 700; font-size: .89rem; }
@@ -337,7 +336,6 @@ textarea { resize: vertical; }
   .hero-main { height: 81%; width: 55%; left: 7%; top: 8%; }
   .hero-small { right: 10%; width: 34%; height: 65%; top: 5%; }
   .hero-clip { right: 7%; width: 40%; height: 38%; bottom: 8%; }
-  .hero-spark { right: 4.5%; top: 49%; font-size: 4.05rem; }
   .hero-orbit { width: 80%; right: -4%; }
   .section { margin-block: 3.6rem; }
   .section.standalone, .editorial-intro.standalone { margin-top: 2.7rem; }
@@ -349,6 +347,7 @@ textarea { resize: vertical; }
   .case-content { padding: .9rem; }
   .case-content h3 { font-size: 1.18rem; }
   .editorial-intro { grid-template-columns: 1fr; }
+  .editorial-poster { grid-row: 1; }
   .footer-main { grid-template-columns: 1.1fr 1fr; }
   .feature-copy { padding: 0 .3rem .4rem; }
 }
@@ -365,7 +364,6 @@ textarea { resize: vertical; }
   .hero .overline { font-size: .68rem; }
   .hero-art { min-height: 268px; }
   .hero-main { left: 5%; }
-  .hero-spark { font-size: 3.05rem; right: 4.2%; }
   .photo-caption { left: .52rem; bottom: .6rem; font-size: .67rem; padding: .43rem; gap: .27rem; }
   .photo-caption small { padding-left: .24rem; }
   .hero .actions .button, .hero .actions .play-button { padding-inline: .83rem; font-size: .85rem; }

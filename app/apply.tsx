@@ -84,7 +84,7 @@ function Receipt({ application, busy, showPayment, onPaymentView, markTransferre
       <div className="actions">
         <button className="button button-dark" type="button" onClick={onSupport}><MessageCircle size={17} /> Open support</button>
         {hasInvoice && (reported || verified) && <button className="button button-outline" type="button" onClick={togglePayment}>
-          {showPayment ? "Back to confirmation" : "Back to payment"}</button>}
+          {showPayment ? "Go to confirmation" : "Back to payment"}</button>}
         {refreshInvoice}
       </div>
     </>}

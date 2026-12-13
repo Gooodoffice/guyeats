@@ -10,7 +10,7 @@ import { Support } from "./support";
 
 export type Section = "home" | "partnerships" | "editorial-review" | "work" | "apply" | "support";
 type Video = { title: string; file: string; poster: string; captions?: string };
-const film: Video = { title: "What’s an Independent Editorial Review?", file: "editorial-review.mp4?v=5", poster: "editorial-poster.jpg", captions: "editorial-review.vtt" };
+const film: Video = { title: "What’s an Independent Editorial Review?", file: "editorial-review.mp4?v=6", poster: "editorial-poster.jpg", captions: "editorial-review.vtt" };
 const initialOverview = { tourAt: "" };
 
 function clipVideo(clip: (typeof clips)[number]): Video {
@@ -101,7 +101,6 @@ function Hero({ play, playClip }: { play: () => void; playClip: () => void }) {
         <img src={"/media/" + terryClip.image} width="720" height="404" alt="" />
         <button type="button" onClick={playClip} aria-label={`Play ${terryClip.title}`}><Play size={15} fill="currentColor" /></button>
       </div>
-      <span className="hero-spark" aria-hidden="true">✳</span>
     </div>
   </section>;
 }

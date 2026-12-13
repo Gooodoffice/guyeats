@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX `chats_active_general` ON `chats` (`visitor`) WHERE "chats"."closed_at" is null and "chats"."application_id" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX `chats_active_application` ON `chats` (`visitor`,`application_id`) WHERE "chats"."closed_at" is null and "chats"."application_id" is not null;

@@ -26,11 +26,15 @@ A restaurant and hospitality partnership concept. The Vercel deployment runs nat
 | `STAFF_SESSION_SECRET` | A separate 64-character hexadecimal secret. Generate it with `openssl rand -hex 32`. |
 | `ACH_DETAILS` | Optional server-side JSON for invoicing. Use the fields `bank_name`, `account_holder_name`, `ach_routing_number`, `account_number`, and `account_type`. Set `account_holder_name` to `GUY EATS` and quote the routing and account numbers as JSON strings. |
 
-Set up the administrator from a private terminal. The password is entered with echo disabled and saved as a hash in the ignored `.dev.vars` file. Repeat with `Stacey`, `Zuri`, and `Sloane` as their accounts become available. Add `--next` after the role for the `.env.local` used by the Next.js preview. Use the `STAFF_IDENTITIES`, `STAFF_PASSWORDS`, and `STAFF_SESSION_SECRET` values as server-only Vercel variables when deploying.
+Generate the administrator’s production sign-in from a private terminal. Enter the administrator email and a new password. The script hides the password as you type and saves the hash to the ignored `.env.staff.production` file.
 
 ```sh
-npm run staff:setup -- Administrator
+npm run staff:setup -- Administrator --production
 ```
+
+In the Vercel project, open **Settings → Environment Variables**. Import `.env.staff.production` into **Production** to add `STAFF_IDENTITIES`, `STAFF_PASSWORDS`, and `STAFF_SESSION_SECRET`. For keys already in Vercel, update their values from your saved production file. If you enter them individually, use only the value inside each line’s surrounding quotes. Keep the existing database variables in Vercel and redeploy the current production deployment to load the staff credentials. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+
+Repeat the command with `Stacey`, `Zuri`, and `Sloane` as their accounts are provisioned. Keep the production file privately so the script can preserve existing staff entries and reuse the session secret when updating a password. For the local Next.js preview, use `--next` to write `.env.local`. For the local Sites preview, omit the option to write `.dev.vars`.
 
 The Vercel deployment starts with the records in the configured Turso database. If you want to carry over existing Sites records, export the data from D1 and import it into the migrated Turso database. Treat exports as private because they may contain contact and application details.
 

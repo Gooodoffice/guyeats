@@ -6,12 +6,13 @@ import { parseEnv } from "node:util";
 import { deriveStaffPassword } from "../lib/staff-password.mjs";
 
 const roles = ["Administrator", "Stacey", "Zuri", "Sloane"];
+const targets = { "--next": ".env.local", "--production": ".env.staff.production" };
 const [role, target] = process.argv.slice(2);
-if (!roles.includes(role) || (target && target !== "--next") || !process.stdin.isTTY) {
-  throw new Error("Run npm run staff:setup -- Administrator in a private terminal. Other roles are Stacey, Zuri, and Sloane. Add --next for local Next.js.");
+if (!roles.includes(role) || (target && !Object.hasOwn(targets, target)) || !process.stdin.isTTY) {
+  throw new Error("Run npm run staff:setup -- Administrator in a private terminal. Other roles are Stacey, Zuri, and Sloane. Add --next for local Next.js or --production for Vercel.");
 }
 
-const file = target === "--next" ? ".env.local" : ".dev.vars";
+const file = target ? targets[target] : ".dev.vars";
 let contents = existsSync(file) ? readFileSync(file, "utf8") : "";
 const existing = parseEnv(contents);
 const identities = JSON.parse(existing.STAFF_IDENTITIES ?? "{}");
@@ -48,9 +49,10 @@ const salt = randomBytes(16);
 const digest = await deriveStaffPassword(password, salt);
 identities[email] = role;
 passwords[email] = `scrypt:${salt.toString("hex")}:${digest.toString("hex")}`;
+const sessionSecret = /^[a-f0-9]{64}$/.test(existing.STAFF_SESSION_SECRET ?? "")
+  ? existing.STAFF_SESSION_SECRET : randomBytes(32).toString("hex");
 for (const [name, value] of Object.entries({
-  STAFF_IDENTITIES: JSON.stringify(identities), STAFF_PASSWORDS: JSON.stringify(passwords),
-  STAFF_SESSION_SECRET: existing.STAFF_SESSION_SECRET || randomBytes(32).toString("hex"),
+  STAFF_IDENTITIES: JSON.stringify(identities), STAFF_PASSWORDS: JSON.stringify(passwords), STAFF_SESSION_SECRET: sessionSecret,
 })) {
   const quote = ["'", "`"].find((candidate) => !value.includes(candidate));
   if (!quote) throw new Error("The staff configuration requires manual environment quoting.");
@@ -61,4 +63,7 @@ for (const [name, value] of Object.entries({
 const temporary = `${file}.${randomBytes(6).toString("hex")}.tmp`;
 writeFileSync(temporary, contents, { mode: 0o600, flag: "wx" });
 renameSync(temporary, file);
-console.log(`Saved the ${role} sign-in in ${file}. Restart the local server to load it.`);
+console.log(`Saved the ${role} sign-in in ${file}.`);
+console.log(target === "--production"
+  ? "Import this file under your Vercel project’s Environment Variables, select Production, and redeploy."
+  : "Restart the local server to load it.");

@@ -7,7 +7,7 @@ export function getDb() {
   return drizzle(env.DB, { schema });
 }
 
-export function readSecret(name: "ACH_DETAILS" | "STAFF_IDENTITIES" | "STAFF_PASSWORDS" | "STAFF_ACCESS_KEYS" | "STAFF_SESSION_SECRET") {
+export function readSecret(name: Exclude<keyof Cloudflare.Env, "DB" | "BUCKET">) {
   return env[name];
 }
 

@@ -38,6 +38,15 @@ Repeat the command with `Stacey`, `Zuri`, and `Sloane` as their accounts are pro
 
 The Vercel deployment starts with the records in the configured Turso database. If you want to carry over existing Sites records, export the data from D1 and import it into the migrated Turso database. Treat exports as private because they may contain contact and application details.
 
+### Waitlist and invoice emails
+
+1. Sign in to Zoho as `info@guyfieryeats.com` or the Zoho Mail account authorized to send from that address. Create a Self Client and use its authorization-code flow to get a refresh token for `ZohoMail.messages.CREATE,ZohoMail.accounts.READ`. Use the same regional Zoho Accounts endpoint when exchanging and refreshing credentials. [Zoho Self Client setup](https://www.zoho.com/developer/oauth/self-client/authorization-code-flow.html)
+2. Retrieve the mailbox’s numeric `accountId` using Zoho Mail’s accounts endpoint with that access token. Select the account whose sending address matches `info@guyfieryeats.com`. [Zoho Mail API setup](https://www.zoho.com/mail/help/api/getting-started-with-api.html)
+3. Set `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, and `ZOHO_MAIL_ACCOUNT_ID` in Vercel’s **Production** environment. Set `ZOHO_DATA_CENTER` to the mailbox region if it uses a data center outside the US. Set `CRON_SECRET` to a separate random secret for the daily delivery retry. The existing `STAFF_SESSION_SECRET` also signs the 30-day, read-only invoice links using a separate signature context. [Vercel cron authorization](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs#securing-cron-jobs)
+4. Run `npm run db:migrate` against the deployment database before deploying, then redeploy to load the variables. For a local D1 database, apply `drizzle/0004_transactional_email.sql` along with any earlier missing migrations.
+
+The site queues a confirmation for each new waitlist signup and an email for each invoice issue or reissue. It attempts delivery immediately and Vercel retries pending mail once a day. The mail design is in `lib/zoho-email-template.html`. The invoice button opens the latest invoice for that application.
+
 ### Local Next.js preview
 
 ```sh

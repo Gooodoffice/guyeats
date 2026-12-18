@@ -12,6 +12,17 @@ export const waitlist = sqliteTable("waitlist", {
   createdAt: integer("created_at").notNull(),
 }, (table) => [index("waitlist_created").on(table.createdAt)]);
 
+type EmailPayload = { recipient: string; kind: "waitlist" }
+  | { recipient: string; kind: "invoice" | "reissue"; applicationId: string; reference: string };
+
+export const emailOutbox = sqliteTable("email_outbox", {
+  id: text("id").primaryKey(),
+  payload: text("payload", { mode: "json" }).$type<EmailPayload>().notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  nextAttemptAt: integer("next_attempt_at").notNull(),
+  sentAt: integer("sent_at"),
+}, (table) => [index("email_outbox_pending").on(table.nextAttemptAt).where(sql`${table.sentAt} is null`)]);
+
 export const applications = sqliteTable("applications", {
   id: text("id").primaryKey(),
   visitor: text("visitor").notNull(),

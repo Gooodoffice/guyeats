@@ -3,9 +3,11 @@ import { and, desc, eq, exists, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb, readSecret, requestOrigin } from "#partnership-runtime";
 import { chatFileResponse, readChatUpload, UploadError, validateChatUpload, type ChatUpload } from "../../../lib/chat-uploads";
 import { dailyActivity } from "../../../lib/daily-activity";
+import { deliverEmail, deliverPendingEmails } from "../../../lib/email-delivery";
+import { validInvoiceLink } from "../../../lib/invoice-link";
 import { config, reserveStaffAttempt, signedInStaff, staffRole } from "../../../lib/staff-access";
 import { closeStaffSession, openStaffSession, staffCredential } from "../../../lib/staff-auth";
-import { applications, chats, messageAttachmentChunks, messages, settings, waitlist } from "../../../db/schema";
+import { applications, chats, emailOutbox, messageAttachmentChunks, messages, settings, waitlist } from "../../../db/schema";
 import { agents, budgets, planFor, plans } from "../../../lib/partnerships";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +24,7 @@ const fields = {
   organization: 140, name: 120, role: 100, email: 254, location: 140, website: 250,
   goals: 1800, timing: 150, budget: 100,
 };
-const emailFormat = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailFormat = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const uuidFormat = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const feedback = "Attach your payment receipt and share your restaurant’s address, hours, signature menu items, website or social links, and the best contact for coordinating.";
 
@@ -98,11 +100,26 @@ function applicationView(application: Application) {
 
 async function issue(db: Database, application: Application, amount: number, initialOnly = true) {
   if (!amount || !paymentDetails() || (initialOnly && application.status !== "submitted")) return application;
-  const [updated] = await db.update(applications).set({
-    amount, invoice: applicationReference(application.reference), invoiceIssuedAt: Date.now(),
-    status: sql`case when ${applications.status} = 'submitted' then 'invoiced' else ${applications.status} end`,
-  }).where(and(eq(applications.id, application.id), initialOnly ? eq(applications.status, "submitted") : undefined)).returning();
-  if (updated) return updated;
+  const id = crypto.randomUUID();
+  const now = Date.now();
+  const reference = applicationReference(application.reference);
+  const match = and(eq(applications.id, application.id), initialOnly ? eq(applications.status, "submitted") : undefined);
+  const [, [updated]] = await db.batch([
+    db.insert(emailOutbox).select(sql`
+      select ${id}, json_object(
+        'kind', case when invoice is null then 'invoice' else 'reissue' end,
+        'recipient', json_extract(details, '$.email'), 'applicationId', applications.id, 'reference', ${reference}
+      ), 0, ${now}, null from applications where ${match}
+    `),
+    db.update(applications).set({
+      amount, invoice: reference, invoiceIssuedAt: now,
+      status: sql`case when ${applications.status} = 'submitted' then 'invoiced' else ${applications.status} end`,
+    }).where(match).returning(),
+  ]);
+  if (updated) {
+    await deliverEmail(db, id);
+    return updated;
+  }
   const [saved] = await db.select().from(applications).where(eq(applications.id, application.id));
   return saved;
 }
@@ -338,7 +355,17 @@ async function post(request: Request, action: string, db: Database, data: Input,
   if (action === "waitlist") {
     const email = line(data.email, 254).toLowerCase();
     if (!emailFormat.test(email)) throw new RequestError("Enter a valid email address.");
-    await db.insert(waitlist).values({ emailHash: await hash(email), email, createdAt: Date.now() }).onConflictDoNothing();
+    const emailHash = await hash(email);
+    const id = "waitlist-" + emailHash;
+    const now = Date.now();
+    await db.batch([
+      db.insert(emailOutbox).select(sql`
+        select ${id}, ${JSON.stringify({ kind: "waitlist", recipient: email })}, 0, ${now}, null
+        where not exists (select 1 from waitlist where email_hash = ${emailHash})
+      `).onConflictDoNothing(),
+      db.insert(waitlist).values({ emailHash, email, createdAt: now }).onConflictDoNothing(),
+    ]);
+    await deliverEmail(db, id);
     return reply({ joined: true });
   }
 
@@ -408,6 +435,12 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const { action } = await params;
     if (action === "daily-activity") return reply(dailyActivity(request));
+    if (action === "email-delivery") {
+      const secret = readSecret("CRON_SECRET");
+      if (!secret || request.headers.get("authorization") !== "Bearer " + secret)
+        throw new RequestError("Unauthorized.", 401);
+      return reply({ sent: await deliverPendingEmails(getDb()) });
+    }
     return await get(request, action, getDb());
   } catch (error) {
     return failure(error);
@@ -433,6 +466,15 @@ export async function POST(request: Request, { params }: Context) {
       if (!data || Array.isArray(data) || typeof data !== "object") throw new Error();
     } catch {
       throw new RequestError("Enter valid request details.");
+    }
+    if (action === "invoice-view") {
+      const id = line(data.id);
+      const token = line(data.access);
+      const unavailable = () => new RequestError("This invoice link is invalid or has expired. Open your original application or contact support for a fresh link.", 404);
+      if (!uuidFormat.test(id) || !validInvoiceLink(id, token)) throw unavailable();
+      const [invoice] = await getDb().select().from(applications).where(eq(applications.id, id));
+      if (!invoice?.invoice || invoice.amount == null) throw unavailable();
+      return reply({ application: applicationView(invoice) });
     }
     if (action === "staff-signout") return reply({ signedOut: true }, 200, closeStaffSession(request));
     if (action === "staff-signin") {

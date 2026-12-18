@@ -328,11 +328,11 @@ textarea { resize: vertical; }
   .navigation.open { position: absolute; z-index: 8; display: grid; justify-content: stretch; left: 0; right: 0; top: calc(100% - 1px); border-radius: 14px; padding: .45rem; box-shadow: 0 8px 18px #25181229; }
   .navigation a { padding: .65rem .72rem; }
   .hero { grid-template-columns: 1fr; border-radius: 23px; }
-  .hero-copy { padding: 2.1rem 1.45rem .75rem; }
+  .hero-copy { padding: .75rem 1.45rem 2.1rem; }
   .hero h1 { font-size: clamp(4.2rem, 10.7vw, 6.55rem); }
   .hero-description { margin: 1rem 0 1.2rem; }
   .hero-promise { margin-top: 1.25rem; }
-  .hero-art { min-height: 340px; margin-inline: .7rem; }
+  .hero-art { grid-row: 1; min-height: 340px; margin-inline: .7rem; }
   .hero-main { height: 81%; width: 55%; left: 7%; top: 8%; }
   .hero-small { right: 10%; width: 34%; height: 65%; top: 5%; }
   .hero-clip { right: 7%; width: 40%; height: 38%; bottom: 8%; }

@@ -29,6 +29,13 @@
       "when": 1797165974560,
       "tag": "0003_invoice_reissue",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797546135790,
+      "tag": "0004_transactional_email",
+      "breakpoints": true
     }
   ]
 }

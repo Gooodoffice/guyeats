@@ -8,7 +8,7 @@ import { api, errorText, type Application, type Conversation, type Overview } fr
 type SupportHandoff = { chat?: Conversation; applicationId?: string };
 const invoiceDates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-function CopyValue({ label, value }: { label: string; value: string }) {
+export function CopyValue({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
   const timer = useRef<number | undefined>(undefined);

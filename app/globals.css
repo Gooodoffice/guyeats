@@ -232,7 +232,6 @@ textarea { resize: vertical; }
 .chat-header p { font-size: .82rem; color: #eddbcf; overflow-wrap: anywhere; }
 .chat-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--peach); color: var(--ink); }
 .chat-close { margin-left: auto; color: #fff; }
-.chat-payment-link { margin: .25rem .85rem 0; }
 .chat-start { padding: 1.05rem; }
 .chat-start p { margin-bottom: .7rem; }
 .chat-empty { color: var(--muted); margin: .2rem; }

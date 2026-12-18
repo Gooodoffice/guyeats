@@ -15,12 +15,12 @@ function htmlText(value: string) {
 
 function emailContent(payload: Payload) {
   const waitlist = payload.kind === "waitlist";
-  const subject = waitlist ? "You’ve joined our waitlist"
-    : (payload.kind === "reissue" ? "Your updated invoice is ready" : "Your invoice is ready");
+  const subject = waitlist ? "Congratulations! You're on our waitlist"
+    : (payload.kind === "reissue" ? "Your invoice is ready" : "Your invoice is ready");
   const message = waitlist
-    ? "<p style=\"margin:0 0 24px;\">You’re on the Guy Fieri Eats waitlist. We’ll email you when editorial review spots open and when there’s news about the tour.</p>"
+    ? "<p style=\"margin:0 0 24px;\">We're pleased to confirm that you've successfully joined our waitlist. We'll notify you by email as editorial review opportunities become available and keep you informed of upcoming tour announcements. We look forward to staying connected!</p>"
     : "<p style=\"margin:0 0 18px;\">" + (payload.kind === "reissue" ? "We’ve updated the invoice for your application." : "Your application invoice is ready.")
-      + " Open it to view the current amount and payment details.</p>"
+      + " Click Open invoice below to see details.</p>"
       + "<p style=\"margin:0 0 24px;\">Application reference <strong>" + htmlText(payload.reference) + "</strong></p>"
       + '<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 28px;"><tr>'
       + '<td align="center" bgcolor="#211b1a" style="background:#211b1a;border-radius:999px;">'

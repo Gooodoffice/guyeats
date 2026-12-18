@@ -67,7 +67,7 @@ function Receipt({ application, busy, showPayment, onPaymentView, markTransferre
       </dl>
       {reported || verified ? <>
         <p>{verified ? "Your transfer has been verified." : "Your transfer has already been reported."}</p>
-        <div className="actions"><button className="button button-outline" type="button" onClick={togglePayment}>Back to confirmation</button>
+        <div className="actions"><button className="button button-outline" type="button" onClick={togglePayment}>Go to confirmation</button>
           {refreshInvoice}</div>
       </> : <>
         <p>Include the payment reference with your transfer so our support can match it to your application.</p>

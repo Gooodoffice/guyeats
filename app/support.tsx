@@ -174,7 +174,6 @@ export function Support({ ready, initial, applicationId, autoOpen = false, onClo
       </div>
       {onClose && <button className="icon-button chat-close" type="button" aria-label="Minimize support chat" onClick={onClose}><X size={21} /></button>}</div>
     {chat ? <>
-      {linkedApplication && <a className="text-button chat-payment-link" href={"/apply?application=" + encodeURIComponent(linkedApplication) + "&view=payment"}>Back to payment</a>}
       <Messages chat={chat} />
       {chat.closedAt ? <div className="chat-start"><p>This conversation has ended.</p><button type="button" className="button button-dark" onClick={open} disabled={busy}>Start a new chat</button></div>
         : <><MessageForm key={chat.id} send={send} pending={busy} /><button className="text-button end-chat" type="button" onClick={end} disabled={busy}>End conversation</button></>}
